@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ruleta Revelación</title>
+  <style>
+    :root {
+      --bg: radial-gradient(circle at center, #071340 0%, #09224a 40%, #3eca5a 100%);
+      --fg: #fff;
+      --card: rgba(255, 255, 255, .15);
+      --accent: #ffd43b;
+      --male: #4dabf7;
+      --female: #f783ac;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font: 16px/1.4 'Trebuchet MS', Verdana, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .app {
+      width: 100%;
+      height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      background: var(--card);
+      border: 3px solid #fff;
+      border-radius: 24px;
+      box-shadow: 0 0 40px rgba(255, 255, 255, .7);
+      padding: 20px;
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    h1 {
+      margin-bottom: 16px;
+      font-family: "Luckiest Guy";
+      padding: 24px 12px;
+      letter-spacing: 2px;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      text-align: center;
+      text-transform: uppercase;
+      color: #eff800;
+      text-shadow: 0 0 12px #000, 0 0 20px #ff0;
+    }
+
+    .stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: min(65vw, 440px);
+      aspect-ratio: 1;
+      overflow: visible;
+    }
+
+    .wheel {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: conic-gradient(var(--male) 0 180deg, var(--female) 180deg 360deg);
+      transform: rotate(0deg);
+      transition: transform 12s cubic-bezier(.18, .9, .08, 1);
+      box-shadow: 0 0 30px #fff, inset 0 0 50px rgba(0, 0, 0, .6);
+      will-change: transform;
+      z-index: 1;
+      border: 12px solid #fff;
+    }
+
+    .rim {
+      position: absolute;
+      inset: -18px;
+      border-radius: 50%;
+      border: 18px solid #fff;
+      box-shadow: 0 0 20px #fff, inset 0 0 10px rgba(0, 0, 0, .6);
+      z-index: 2
+    }
+
+    .half {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      background-size: cover;
+      background-position: center;
+      filter: saturate(1.1) contrast(1.05);
+    }
+
+    .half.male {
+      left: 50%;
+    }
+
+    .half.female {
+      left: 0;
+    }
+
+    .label {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      pointer-events: none;
+      font-size: 1.2rem
+    }
+
+    .label span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      letter-spacing: .6px;
+      text-transform: uppercase;
+      text-shadow: 0 0 6px #000, 0 0 10px #fff;
+    }
+
+    .label .male {
+      color: #d0ebff
+    }
+
+    .label .female {
+      color: #ffe0ef
+    }
+
+    .pointer {
+      position: absolute;
+      left: 50%;
+      top: -50px;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: grid;
+      place-items: center;
+    }
+
+    .pointer .shaft {
+      width: 12px;
+      height: 46px;
+      background: linear-gradient(180deg, #fff200, #ffd43b);
+      border-radius: 6px;
+      box-shadow: 0 0 10px #fff, 0 0 20px #ff0
+    }
+
+    .pointer .tip {
+      width: 0;
+      height: 0;
+      border-left: 22px solid transparent;
+      border-right: 22px solid transparent;
+      border-top: 32px solid #fff200;
+      filter: drop-shadow(0 0 8px #000);
+      margin-top: -2px
+    }
+
+    .pointer .cap {
+      width: 24px;
+      height: 24px;
+      background: #fffa;
+      border-radius: 50%;
+      margin-top: 6px;
+      box-shadow: 0 0 12px #fff
+    }
+
+    /* Luces parpadeantes */
+    .lights {
+      position: absolute;
+      inset: -40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      z-index: 0
+    }
+
+    .lights span {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 12px #fff, 0 0 20px #ff0;
+      animation: blink 1s infinite alternate;
+    }
+
+    @keyframes blink {
+      from {
+        opacity: 1
+      }
+
+      to {
+        opacity: .3
+      }
+    }
+
+    .btns {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      border-radius: 20px;
+      padding: 24px 28px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #ff0000, #ff922b, #f03e3e, #ae3ec9);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 0 20px #fff, 0 0 30px #ff0, 0 0 20px #f0f;
+      text-transform: uppercase;
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1)
+      }
+
+      50% {
+        transform: scale(1.1)
+      }
+
+      100% {
+        transform: scale(1)
+      }
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .8);
+      z-index: 150;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .overlay-content {
+      background: linear-gradient(135deg, #6fc5b5, #3e9af0, #3e3ec9);
+      color: #fff;
+      padding: 50px 70px;
+      border-radius: 30px;
+      font-size: 2.2rem;
+      font-weight: 900;
+      text-align: center;
+      box-shadow: 0 0 30px #fff, 0 0 40px #ff0;
+      text-transform: uppercase;
+    }
+
+    .overlay-content span {
+      display: block;
+      font-size: 5rem;
+      margin-top: 20px;
+      text-shadow: 0 0 12px #000, 0 0 20px #ff0
+    }
+
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Philosopher:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <canvas id="confetti"></canvas>
+  <main class="app">
+    <div class="card">
+      <h1>Ruleta Revelación</h1>
+      <section class="stage">
+        <div class="wheel-wrap">
+          <div class="lights" id="lights"></div>
+          <div class="pointer" aria-hidden="true">
+            <div class="shaft"></div>
+            <div class="tip"></div>
+            <div class="cap"></div>
+          </div>
+          <div class="rim" aria-hidden="true"></div>
+          <div class="wheel" id="wheel">
+            <div class="half female" id="imgFemale" title="Mujer"></div>
+            <div class="half male" id="imgMale" title="Hombre"></div>
+            <div class="label">
+              <span class="female">Mujer</span>
+              <span class="male">Hombre</span>
+            </div>
+          </div>
+        </div>
+        <div class="btns">
+          <button id="spinBtn">¡GIRAR!</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div id="overlay" class="overlay">
+    <div class="overlay-content">
+      ¡ES HOMBRE!
+      <span>👶🩵</span>
+    </div>
+  </div>
+  <script>
+    const CONFIG = {
+      SPIN_DURATION_MS: 12000, // 12 segundos
+      MIN_ROTATIONS: 24,
+      ASSETS: {
+        femaleBG: 'assets/images/female.jpg',
+        maleBG: 'assets/images/male.jpg',
+        sfxSpin: 'assets/audio/spin-loop.mp3',
+        sfxWin: 'assets/audio/result-fanfare.mp3',
+        sfxIntro: 'assets/audio/intro.mp3'
+      }
+    };
+    function setHalfBG(el, url) { const img = new Image(); img.onload = () => { el.style.backgroundImage = `linear-gradient(rgba(0,0,0,.25), rgba(0,0,0,.25)), url('${url}')`; }; img.src = url; }
+    const wheel = document.getElementById('wheel');
+    const spinBtn = document.getElementById('spinBtn');
+    const femaleHalf = document.getElementById('imgFemale');
+    const maleHalf = document.getElementById('imgMale');
+    setHalfBG(femaleHalf, CONFIG.ASSETS.femaleBG);
+    setHalfBG(maleHalf, CONFIG.ASSETS.maleBG);
+    const sfxSpin = new Audio(CONFIG.ASSETS.sfxSpin); sfxSpin.loop = true;
+    const sfxWin = new Audio(CONFIG.ASSETS.sfxWin);
+    function playSpin() { sfxSpin.currentTime = 0; sfxSpin.play().catch(() => { }); }
+    function stopSpin() { sfxSpin.pause(); }
+    function playWin() { sfxWin.currentTime = 0; sfxWin.play().catch(() => { }); }
+    let isSpinning = false;
+    function nextTargetDegrees() {
+      const offset = 210;
+      const fullTurns = CONFIG.MIN_ROTATIONS;
+      return fullTurns * 360 + offset;
+    }
+    function spin() {
+      if (isSpinning) return; isSpinning = true;
+      wheel.style.transition = 'none';
+      wheel.style.transform = 'rotate(0deg)';
+      void wheel.offsetWidth;
+      const target = nextTargetDegrees();
+      wheel.style.transition = `transform ${CONFIG.SPIN_DURATION_MS}ms cubic-bezier(.18,.9,.08,1)`;
+      wheel.style.transform = `rotate(${target}deg)`;
+      playSpin();
+      setTimeout(() => {
+        stopSpin();
+        playWin();
+        launchConfetti('#7dd3fc');
+        document.getElementById('overlay').classList.add('show');
+        isSpinning = false;
+      }, CONFIG.SPIN_DURATION_MS + 40);
+    }
+    spinBtn.addEventListener('click', spin);
+
+    // Generar luces alrededor de la ruleta
+    const lightsContainer = document.getElementById('lights');
+    const totalLights = 24;
+    for (let i = 0; i < totalLights; i++) {
+      const bulb = document.createElement('span');
+      const angle = (i / totalLights) * 2 * Math.PI;
+      const radius = 240;
+      bulb.style.left = `${Math.cos(angle) * radius + 250}px`;
+      bulb.style.top = `${Math.sin(angle) * radius + 250}px`;
+      bulb.style.animationDelay = `${(i % 2) * 0.5}s`;
+      lightsContainer.appendChild(bulb);
+    }
+
+    const confettiCanvas = document.getElementById('confetti');
+    const ctx = confettiCanvas.getContext('2d');
+    function resize() { confettiCanvas.width = innerWidth; confettiCanvas.height = innerHeight; }
+    addEventListener('resize', resize); resize();
+    function launchConfetti(color) {
+      const N = 200;
+      const pieces = Array.from({ length: N }, () => ({
+        x: Math.random() * confettiCanvas.width,
+        y: -20 - Math.random() * 80,
+        s: 4 + Math.random() * 6,
+        a: Math.random() * Math.PI * 2,
+        v: 2 + Math.random() * 3,
+        w: (Math.random() < .5 ? -1 : 1) * (1 + Math.random() * 2),
+        c: Math.random() < .5 ? color : '#fff'
+      }));
+      let life = 0;
+      function tick() {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        pieces.forEach(p => {
+          p.y += p.v; p.x += Math.sin((life + p.a) / 10) * p.w; p.a += 0.1;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+          ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s);
+          ctx.restore();
+        });
+        life++;
+        if (life < 400) requestAnimationFrame(tick); else ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+      tick();
+    }
+
+    // ===== Intro al abrir =====
+    const sfxIntro = new Audio(CONFIG.ASSETS.sfxIntro);
+    sfxIntro.preload = 'auto';
+
+    // Intento al cargar (puede fallar por políticas de autoplay)
+    window.addEventListener('load', () => {
+      sfxIntro.play().catch(() => {
+        showEnableAudioBanner();  // pedir toque para habilitar
+      });
+    });
+
+    // Banner mínimo para “activar sonido”
+    function showEnableAudioBanner() {
+      const banner = document.createElement('div');
+      banner.id = 'enable-audio';
+      banner.innerHTML = '🔊 Toca para activar sonido';
+      Object.assign(banner.style, {
+        position: 'fixed', left: '50%', transform: 'translateX(-50%)',
+        bottom: '16px', padding: '12px 16px', borderRadius: '999px',
+        background: 'rgba(0,0,0,.7)', color: '#fff', fontWeight: '700',
+        boxShadow: '0 4px 14px rgba(0,0,0,.4)', zIndex: '9999',
+        cursor: 'pointer', userSelect: 'none'
+      });
+      document.body.appendChild(banner);
+
+      const enable = () => {
+        sfxIntro.currentTime = 0;
+        sfxIntro.play().catch(() => { });
+        cleanup();
+      };
+      const cleanup = () => {
+        ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(ev =>
+          window.removeEventListener(ev, enable));
+        banner.remove();
+      };
+      ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(ev =>
+        window.addEventListener(ev, enable, { once: true }));
+      banner.addEventListener('click', enable, { once: true });
+    }
+
+  </script>
+</body>
+
+</html>
